@@ -51,8 +51,8 @@
   "scripts": {
     "prettier": "prettier --check .",
     "format": "prettier --write .",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest unit",
+    "test": "jest",
+    "test:unit": "jest unit",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src && prettier -c ."
   },
@@ -78,22 +78,10 @@
     "rootDir": "src",
     "testRegex": ".*\\.test\\.ts$",
     "transform": {
-      "^.+\\.[tj]s$": [
-        "ts-jest",
-        {
-          "tsconfig": "<rootDir>/../tsconfig.jest.json",
-          "useESM": true
-        }
-      ]
+      "^.+\\.ts$": "ts-jest"
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
-    ],
-    "transformIgnorePatterns": [
-      "/node_modules/(?!@nestjs/)"
-    ],
-    "extensionsToTreatAsEsm": [
-      ".ts"
     ]
   }
 }
