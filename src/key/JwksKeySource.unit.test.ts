@@ -4,12 +4,16 @@ import JwksKeySource from "./JwksKeySource";
 import { Observable } from "rxjs";
 import LoadedPublicKey from "./LoadedPublicKey";
 
+const { HttpService: MockedHttpService } = jest.createMockFromModule(
+  "@nestjs/axios",
+) as typeof import("@nestjs/axios");
+
 describe("jwksKeySource", () => {
   let source: JwksKeySource;
   let httpService: jest.Mocked<Pick<HttpService, "get">>;
 
   beforeEach(() => {
-    httpService = { get: jest.fn() } as unknown as typeof httpService;
+    httpService = jest.mocked(new MockedHttpService());
     source = new JwksKeySource(
       "https://example.com",
       "https://example.com",

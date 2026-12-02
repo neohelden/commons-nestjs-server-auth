@@ -6,6 +6,10 @@ import OpaJwtPrincipal from "../OpaJwtPrincipal";
 import { AuthModuleOptions } from "../auth.module";
 import OPAService from "./OPAService";
 
+const { HttpService: MockedHttpService } = jest.createMockFromModule(
+  "@nestjs/axios",
+) as typeof import("@nestjs/axios");
+
 describe("opaService", () => {
   let opaService: OPAService;
   let httpService: jest.Mocked<HttpService>;
@@ -28,10 +32,7 @@ describe("opaService", () => {
       },
     };
 
-    httpService = {
-      get: jest.fn(),
-      post: jest.fn(),
-    } as unknown as typeof httpService;
+    httpService = jest.mocked(new MockedHttpService());
 
     request = {
       headers: {},
