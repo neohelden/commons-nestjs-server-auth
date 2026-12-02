@@ -37,7 +37,7 @@
     "globals": "17.15.0",
     "jest": "30.5.2",
     "jest-sonar-reporter": "2.0.0",
-    "prettier": "3.7.4",
+    "prettier": "3.10.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "supertest": "7.1.4",
