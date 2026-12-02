@@ -44,6 +44,9 @@
     "ts-jest": "29.4.15",
     "typescript": "6.0.3"
   },
+  "resolutions": {
+    "glob": "14.0.7"
+  },
   "scripts": {
     "prettier": "prettier --check .",
     "format": "prettier --write .",
