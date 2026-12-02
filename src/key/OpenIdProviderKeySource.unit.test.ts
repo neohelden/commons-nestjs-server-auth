@@ -4,16 +4,12 @@ import { Observable } from "rxjs";
 import LoadedPublicKey from "./LoadedPublicKey";
 import OpenIdProviderKeySource from "./OpenIdProviderKeySource";
 
-const { HttpService: MockedHttpService } = jest.createMockFromModule(
-  "@nestjs/axios",
-) as typeof import("@nestjs/axios");
-
 describe("openIdProviderKeySource", () => {
   let source: OpenIdProviderKeySource;
   let httpService: jest.Mocked<Pick<HttpService, "get">>;
 
   beforeEach(() => {
-    httpService = jest.mocked(new MockedHttpService());
+    httpService = { get: jest.fn() } as unknown as typeof httpService;
     source = new OpenIdProviderKeySource(
       "https://example.com",
       "https://example.com",

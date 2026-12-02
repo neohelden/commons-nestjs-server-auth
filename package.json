@@ -20,12 +20,12 @@
     "@grpc/grpc-js": "1.14.7",
     "@neohelden/eslint-config": "2.0.168",
     "@nestjs/axios": "12.0.2",
-    "@nestjs/common": "11.1.10",
+    "@nestjs/common": "12.6.3",
     "@nestjs/config": "12.1.1",
-    "@nestjs/core": "11.1.10",
-    "@nestjs/microservices": "11.1.10",
-    "@nestjs/platform-express": "11.1.10",
-    "@nestjs/testing": "11.1.10",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/microservices": "12.6.3",
+    "@nestjs/platform-express": "12.6.3",
+    "@nestjs/testing": "12.6.3",
     "@types/jest": "30.0.0",
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "25.0.3",
@@ -44,8 +44,8 @@
   "scripts": {
     "prettier": "prettier --check .",
     "format": "prettier --write .",
-    "test": "jest",
-    "test:unit": "jest unit",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest unit",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint src && prettier -c ."
   },
@@ -74,7 +74,8 @@
       "^.+\\.[tj]s$": [
         "ts-jest",
         {
-          "tsconfig": "<rootDir>/../tsconfig.jest.json"
+          "tsconfig": "<rootDir>/../tsconfig.jest.json",
+          "useESM": true
         }
       ]
     },
@@ -82,7 +83,10 @@
       "**/*.(t|j)s"
     ],
     "transformIgnorePatterns": [
-      "/node_modules/(?!@nestjs/axios/)"
+      "/node_modules/(?!@nestjs/)"
+    ],
+    "extensionsToTreatAsEsm": [
+      ".ts"
     ]
   }
 }

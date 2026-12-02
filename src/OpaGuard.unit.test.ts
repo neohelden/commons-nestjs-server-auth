@@ -208,14 +208,14 @@ describe("opaGuard", () => {
         transport: Transport.GRPC,
         options: {
           package: "test",
-          protoPath: join(__dirname, "..", "test", "test.proto"),
+          protoPath: join(import.meta.dirname, "..", "test", "test.proto"),
         },
       });
 
       await app.listen();
 
       const proto = protoLoader.loadSync(
-        join(__dirname, "..", "test", "test.proto"),
+        join(import.meta.dirname, "..", "test", "test.proto"),
       );
       const packageDefinition = grpc.loadPackageDefinition(proto);
 

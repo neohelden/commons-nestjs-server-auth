@@ -11,10 +11,6 @@ import JwksKeySource from "../key/JwksKeySource";
 import KeySource from "../key/KeySource";
 import LoadedPublicKey from "../key/LoadedPublicKey";
 
-const { HttpService: MockedHttpService } = jest.createMockFromModule(
-  "@nestjs/axios",
-) as typeof import("@nestjs/axios");
-
 type PublicClass<T> = jest.Mocked<Pick<T, keyof T>>;
 
 describe("authentication", () => {
@@ -29,7 +25,7 @@ describe("authentication", () => {
       reloadKeys: jest.fn(),
       getLoadedPublicKey: jest.fn(),
     };
-    httpService = jest.mocked(new MockedHttpService());
+    httpService = { get: jest.fn() } as unknown as typeof httpService;
     authModOpts = {
       auth: {
         disableAuth: false,
