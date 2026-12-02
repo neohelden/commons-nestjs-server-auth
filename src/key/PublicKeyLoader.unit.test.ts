@@ -141,6 +141,7 @@ describe("publicKeyLoader", () => {
       resolveLoad([makeKey("a", "a")]);
 
       const [a, b] = await results;
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(2);
       expect(a?.kid).toBe("a");
       expect(b).toBeNull();
@@ -152,19 +153,23 @@ describe("publicKeyLoader", () => {
         .fn<() => Promise<LoadedPublicKey[]>>()
         .mockResolvedValue([]);
       await publicKeyLoader.addKeySource({ loadKeysFromSource } as KeySource);
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(1);
 
       await publicKeyLoader.getLoadedPublicKey("x", "x");
       await publicKeyLoader.getLoadedPublicKey("x", "x");
       await publicKeyLoader.getLoadedPublicKey("y", "y");
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(2);
 
       jest.setSystemTime(1_000_000 + 9_999);
       await publicKeyLoader.getLoadedPublicKey("x", "x");
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(2);
 
       jest.setSystemTime(1_000_000 + 10_000);
       await publicKeyLoader.getLoadedPublicKey("x", "x");
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(3);
     });
 
@@ -175,6 +180,7 @@ describe("publicKeyLoader", () => {
       await publicKeyLoader.addKeySource({ loadKeysFromSource } as KeySource);
       await publicKeyLoader.getLoadedPublicKey("x", "x");
       await publicKeyLoader.reloadKeys();
+
       expect(loadKeysFromSource).toHaveBeenCalledTimes(3);
     });
 
@@ -184,6 +190,7 @@ describe("publicKeyLoader", () => {
         .mockResolvedValueOnce([makeKey("k1", "t1")])
         .mockResolvedValue([makeKey("k2", "t2")]);
       await publicKeyLoader.addKeySource({ loadKeysFromSource } as KeySource);
+
       await expect(
         publicKeyLoader.getLoadedPublicKey("k1", "t1"),
       ).resolves.not.toBeNull();
