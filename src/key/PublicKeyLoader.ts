@@ -4,7 +4,10 @@ import LoadedPublicKey from "./LoadedPublicKey";
 
 @Injectable()
 export default class PublicKeyLoader {
+  private static readonly MIN_MISS_RELOAD_INTERVAL_MS = 10_000;
   private readonly logger = new Logger(PublicKeyLoader.name);
+  private inFlightReload: Promise<void> | null = null;
+  private lastMissReloadFinishedAt = Number.NEGATIVE_INFINITY;
   private keySources: Map<KeySource, boolean> = new Map();
   private keysByKid: Map<string, LoadedPublicKey> = new Map();
   private keysByX5t: Map<string, LoadedPublicKey> = new Map();
@@ -15,7 +18,17 @@ export default class PublicKeyLoader {
     await this.reloadKeys();
   }
 
-  public async reloadKeys(): Promise<void> {
+  public reloadKeys(): Promise<void> {
+    // Single-flight: concurrent callers share one in-flight reload
+    if (this.inFlightReload === null) {
+      this.inFlightReload = this.doReloadKeys().finally(() => {
+        this.inFlightReload = null;
+      });
+    }
+    return this.inFlightReload;
+  }
+
+  private async doReloadKeys(): Promise<void> {
     this.logger.verbose("Reloading keys");
     const keys: Promise<LoadedPublicKey[]>[] = [];
 
@@ -24,18 +37,30 @@ export default class PublicKeyLoader {
       keys.push(keySource.loadKeysFromSource());
     }
 
-    const keyResults = (await Promise.allSettled(keys))
+    const settled = await Promise.allSettled(keys);
+
+    if (settled.length > 0 && settled.every((p) => p.status === "rejected")) {
+      this.logger.warn(
+        "All key sources failed, keeping previously loaded keys",
+      );
+      return;
+    }
+
+    const keyResults = settled
       .filter((p) => p.status === "fulfilled")
       .map((p) => p as PromiseFulfilledResult<LoadedPublicKey[]>)
       .flatMap((p) => p.value);
 
-    // Reset all keys to remove expired keys
-    this.keysByKid.clear();
+    // Build new maps and swap atomically, which also drops expired keys
+    const newKeysByKid = new Map<string, LoadedPublicKey>();
+    const newKeysByX5t = new Map<string, LoadedPublicKey>();
 
     for (const loadedKey of keyResults) {
-      this.keysByKid.set(loadedKey.kid, loadedKey);
-      this.keysByX5t.set(loadedKey.x5t, loadedKey);
+      newKeysByKid.set(loadedKey.kid, loadedKey);
+      newKeysByX5t.set(loadedKey.x5t, loadedKey);
     }
+    this.keysByKid = newKeysByKid;
+    this.keysByX5t = newKeysByX5t;
     this.logger.verbose(
       "Keys: " + Array.from(this.keysByKid.values()).map((key) => key.kid),
     );
@@ -55,7 +80,20 @@ export default class PublicKeyLoader {
 
     this.logger.verbose("Key not found, reloading keys");
 
-    await this.reloadKeys();
+    if (
+      this.inFlightReload === null &&
+      Date.now() - this.lastMissReloadFinishedAt <
+        PublicKeyLoader.MIN_MISS_RELOAD_INTERVAL_MS
+    ) {
+      this.logger.verbose("Key reload on cache miss throttled");
+      return null;
+    }
+
+    try {
+      await this.reloadKeys();
+    } finally {
+      this.lastMissReloadFinishedAt = Date.now();
+    }
     return this._getLoadedPublicKey(kid, x5t);
   }
 
